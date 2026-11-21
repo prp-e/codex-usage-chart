@@ -2,11 +2,86 @@
 import argparse
 import json
 from pathlib import Path
+from random import Random
 import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.font_manager import FontProperties
+from matplotlib.patches import FancyBboxPatch, Rectangle
+
+BACKGROUND = "#06110e"
+PANEL = "#0a2018"
+BORDER = "#265341"
+TEXT = "#edf9f2"
+MUTED = "#a1c7b3"
+ACCENT = "#76ffad"
+
+
+# Short steps for making makizushi, read from top to bottom.
+SUSHI_STEPS = (
+    "米を洗って炊く",
+    "酢と砂糖と塩を混ぜる",
+    "ご飯にすし酢を混ぜる",
+    "海苔に酢飯を広げる",
+    "きゅうりと具をのせる",
+    "巻きすで巻いて切る",
+)
+
+
+def draw_rain(fig):
+    fonts = sorted(Path("/System/Library/Fonts").glob("ヒラ*W3.ttc"))
+    font = FontProperties(fname=fonts[0]) if fonts else FontProperties(
+        family=["Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic"]
+    )
+    random = Random(42)
+    for column in range(46):
+        x = (column + 0.32) / 46
+        y = 1.07 + random.uniform(-0.14, 0.14)
+        while y > 0:
+            step = random.choice(SUSHI_STEPS)
+            for row, character in enumerate(step):
+                fig.text(x, y, character, fontproperties=font, fontsize=9,
+                         color=ACCENT, alpha=0.07 + 0.24 * (row / len(step)) ** 2,
+                         ha="center", va="center", clip_on=True, zorder=-1)
+                y -= 0.025
+            y -= random.uniform(0.035, 0.14)
+
+
+def draw_window(fig, window, bottom):
+    ax = fig.add_axes([0.065, bottom, 0.87, 0.28])
+    ax.set_axis_off()
+    ax.add_patch(FancyBboxPatch(
+        (0.002, 0.005), 0.996, 0.99, boxstyle="round,pad=0,rounding_size=0.024",
+        transform=ax.transAxes, facecolor=PANEL + "c7", edgecolor=BORDER, linewidth=1,
+    ))
+    ax.text(0.04, 0.79, window["label"], color=TEXT, fontsize=16,
+            weight="bold", va="center", parse_math=False)
+
+    used = window.get("used")
+    bar_left, bar_width = 0.04, 0.92
+    ax.add_patch(Rectangle((bar_left, 0.44), bar_width, 0.12,
+                           facecolor="#234335"))
+    if used is None:
+        ax.add_patch(Rectangle((bar_left, 0.44), bar_width, 0.12,
+                               facecolor="none", edgecolor=BORDER, hatch="//"))
+        ax.text(0.96, 0.79, "Usage unavailable", color=MUTED, fontsize=12,
+                family="monospace", ha="right", va="center")
+    else:
+        if not 0 <= used <= 100:
+            raise ValueError("Used percentage must be between 0 and 100.")
+        ax.add_patch(Rectangle((bar_left, 0.44), bar_width * used / 100, 0.12,
+                               facecolor=ACCENT))
+        ax.text(0.96, 0.79, f"{100 - used:.12g}% left", color=ACCENT,
+                fontsize=21, family="monospace", weight="bold", ha="right",
+                va="center")
+        ax.text(0.96, 0.19, f"{used:.12g}% used", color=MUTED, fontsize=11,
+                family="monospace", ha="right", va="center")
+
+    if window.get("reset"):
+        ax.text(0.04, 0.19, f'Resets {window["reset"]}', color=MUTED,
+                fontsize=11, family="monospace", va="center", parse_math=False)
 
 
 def render(snapshot, output):
@@ -14,45 +89,16 @@ def render(snapshot, output):
     if len(windows) != 2:
         raise ValueError("Expected the five-hour and weekly windows.")
 
-    ink = "#122238"
-    muted = "#4c6077"
-    accent = "#176c64"
-    track = "#e7edf3"
-
-    fig = plt.figure(figsize=(8, 6), facecolor="#f6f8fb")
+    fig = plt.figure(figsize=(9, 5.5), facecolor=BACKGROUND)
+    draw_rain(fig)
     name = snapshot.get("name")
     if name:
-        fig.text(0.09, 0.911, name, color=accent, fontsize=16, weight="semibold",
-                 parse_math=False)
-    fig.text(0.09, 0.824, "Codex usage", color=ink, fontsize=35, weight="bold")
+        fig.text(0.065, 0.895, name, color=ACCENT, fontsize=13,
+                 family="monospace", parse_math=False)
+    fig.text(0.06, 0.766, "Codex usage", color=TEXT, fontsize=41, weight="bold")
 
-    ax = fig.add_axes([0.09, 0.153, 0.82, 0.61], facecolor=fig.get_facecolor())
-    ax.set(xlim=(0, 100), ylim=(0, 2), yticks=[])
-    ticks = range(0, 101, 25)
-    ax.set_xticks(ticks, [f"{tick}%" for tick in ticks], color=muted, fontsize=10)
-    ax.tick_params(axis="x", length=0, pad=9)
-    for spine in ax.spines.values():
-        spine.set_visible(False)
-    for tick in ticks:
-        ax.vlines(tick, 0, 1.55, color="#d8e1eb", linewidth=0.8, zorder=0)
-
-    for window, y in zip(windows, (1.37, 0.40)):
-        used = window.get("used")
-        ax.text(0, y + 0.25, window["label"], color=ink, fontsize=15,
-                weight="bold", parse_math=False)
-        if used is None:
-            ax.barh(y, 100, height=0.17, color=track, hatch="//", edgecolor="#d0dae6")
-            summary = "Usage unavailable"
-        else:
-            if not 0 <= used <= 100:
-                raise ValueError("Used percentage must be between 0 and 100.")
-            ax.barh(y, 100, height=0.17, color=track)
-            ax.barh(y, used, height=0.17, color=accent)
-            summary = f"{used:.12g}% used  ·  {100 - used:.12g}% remaining"
-        ax.text(100, y + 0.25, summary, ha="right", color=muted, fontsize=11)
-        if window.get("reset"):
-            ax.text(0, y - 0.26, f'Resets {window["reset"]}', color=muted,
-                    fontsize=11, parse_math=False)
+    for window, bottom in zip(windows, (0.397, 0.07)):
+        draw_window(fig, window, bottom)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=160)
