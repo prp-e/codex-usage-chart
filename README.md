@@ -14,7 +14,7 @@ git clone https://github.com/prp-e/codex-usage-chart.git \
   "${CODEX_HOME:-$HOME/.codex}/skills/codex-usage-chart"
 ```
 
-Use a Python environment with Matplotlib available if you want the PNG chart. Then open Codex and send:
+Use a Python environment with Matplotlib available if you want the PNG chart. The Japanese background uses Hiragino Sans on macOS. Install Noto Sans CJK JP or use Yu Gothic on other systems. Then open Codex and send:
 
 ```text
 beep
@@ -26,9 +26,9 @@ You can also ask **“Show my Codex usage chart”** or invoke **`$codex-usage-c
 
 ![Example Codex usage chart showing five-hour and weekly limits, percentages used and remaining, and reset times](docs/usage-preview.png)
 
-The 4:3 chart is displayed inline and saved to `outputs/codex-usage.png` in the active workspace. A refresh replaces that PNG. If an individual usage window is unavailable, the chart labels it accordingly. If PNG rendering is unavailable, the skill returns the live figures as text bars.
+The Matrix-inspired chart uses Japanese text from a makizushi recipe as digital rain. The chart is displayed inline and saved to `outputs/codex-usage.png` in the active workspace. A refresh replaces that PNG. If an individual usage window is unavailable, the chart labels it accordingly. If PNG rendering is unavailable, the skill returns the live figures as text bars.
 
 ## Repository
 
 - [`SKILL.md`](SKILL.md) defines the live lookup, personalization, and fallback behavior.
-- [`scripts/render.py`](scripts/render.py) turns the usage snapshot into a 1280 × 960 PNG.
+- [`scripts/render.py`](scripts/render.py) turns the usage snapshot into a 1440 × 880 PNG.
