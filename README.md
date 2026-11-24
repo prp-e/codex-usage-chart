@@ -24,9 +24,9 @@ You can also ask **“Show my Codex usage chart”** or invoke **`$codex-usage-c
 
 ## What you’ll see
 
-![Example Codex usage chart showing five-hour and weekly limits, percentages used and remaining, and reset times](docs/usage-preview.png)
+![Example Codex usage chart showing five-hour and weekly limits, percentages used and remaining, reset times, and a local date and time panel](docs/usage-preview.png)
 
-The Matrix-inspired chart uses Japanese text from a makizushi recipe as digital rain. The chart is displayed inline and saved to `outputs/codex-usage.png` in the active workspace. A refresh replaces that PNG. If an individual usage window is unavailable, the chart labels it accordingly. If PNG rendering is unavailable, the skill returns the live figures as text bars.
+The Matrix-inspired chart uses Japanese text from a makizushi recipe as digital rain. The example uses sample data to show the calculator-style lettering, striped bars, and local date and time panel. The chart is displayed inline and saved to `outputs/codex-usage.png` in the active workspace. A refresh replaces that PNG. If an individual usage window is unavailable, the chart labels it accordingly. If PNG rendering is unavailable, the skill returns the live figures as text bars.
 
 ## Repository
 
