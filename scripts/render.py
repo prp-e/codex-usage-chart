@@ -1,9 +1,11 @@
 """Render a personalized Codex usage snapshot from JSON on stdin."""
 import argparse
+from datetime import datetime
 import json
 from pathlib import Path
 from random import Random
 import sys
+from zoneinfo import ZoneInfo
 
 import matplotlib
 matplotlib.use("Agg")
@@ -123,6 +125,16 @@ def render(snapshot, output):
                  fontproperties=name_font, parse_math=False)
     fig.text(0.06, 0.766, "Codex usage", color=TEXT, fontsize=41,
              fontproperties=DISPLAY_FONT)
+
+    now = datetime.now(ZoneInfo(snapshot.get("timezone", "Asia/Tehran")))
+    fig.add_artist(Rectangle(
+        (0.695, 0.754), 0.24, 0.16, transform=fig.transFigure,
+        facecolor=PANEL, edgecolor=BORDER, linewidth=1, zorder=0,
+    ))
+    fig.text(0.815, 0.855, now.strftime("%H:%M"), color=ACCENT, fontsize=25,
+             fontproperties=DISPLAY_FONT, ha="center", va="center")
+    fig.text(0.815, 0.791, now.strftime("%Y-%m-%d  %Z"), color=MUTED,
+             fontsize=10, family="monospace", ha="center", va="center")
 
     for window, bottom in zip(windows, (0.397, 0.07)):
         draw_window(fig, window, bottom)
