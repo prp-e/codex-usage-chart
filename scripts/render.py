@@ -81,8 +81,11 @@ def draw_window(fig, window, bottom):
 
     used = window.get("used")
     bar_left, bar_width = 0.04, 0.92
-    ax.add_patch(Rectangle((bar_left, 0.44), bar_width, 0.12,
-                           facecolor="#234335"))
+    ax.add_patch(Rectangle(
+        (bar_left, 0.44), bar_width, 0.12, facecolor="#234335",
+        edgecolor="black" if used is not None else "none",
+        hatch="///" if used is not None else None, linewidth=0,
+    ))
     if used is None:
         ax.add_patch(Rectangle((bar_left, 0.44), bar_width, 0.12,
                                facecolor="none", edgecolor=BORDER, hatch="//"))
@@ -91,8 +94,10 @@ def draw_window(fig, window, bottom):
     else:
         if not 0 <= used <= 100:
             raise ValueError("Used percentage must be between 0 and 100.")
-        ax.add_patch(Rectangle((bar_left, 0.44), bar_width * used / 100, 0.12,
-                               facecolor=ACCENT))
+        ax.add_patch(Rectangle(
+            (bar_left, 0.44), bar_width * used / 100, 0.12, facecolor=ACCENT,
+            edgecolor="black", hatch="///", linewidth=0,
+        ))
         draw_percentage(ax, 0.79, 100 - used, " left", ACCENT, 21, weight="bold")
         draw_percentage(ax, 0.19, used, " used", MUTED, 11)
 
